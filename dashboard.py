@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 from diagnostics import run_health_check 
 from roblox_api import fetch_game_metrics
+from reports import build_weekly_report, send_discord_report
 
 st.set_page_config(page_title="Creator Analytics", layout="wide")
 st.title("Creator Analytics Dashboard")
@@ -192,3 +193,28 @@ platform_df = df[(df["metric"] == "DailyActiveUsers") & (df["platform"] != "All"
 if not platform_df.empty:
     pivoted = platform_df.pivot(index="date", columns="platform", values="value").fillna(0)
     st.line_chart(pivoted)
+
+    # --- 7. Weekly Health Report & Discord Webhook (Chapter 7B) ---
+st.subheader("Weekly Health Report")
+game_label = "Demo Game" if source.startswith("Demo") else "Connected Roblox Game"
+report_md, discord_payload = build_weekly_report(df, findings, game_label)
+
+col_preview, col_actions = st.columns([2, 1])
+with col_preview:
+    st.markdown(report_md)
+    st.download_button(
+        "Download Report (.md)",
+        data=report_md,
+        file_name="weekly_health_report.md",
+        mime="text/markdown",
+    )
+
+with col_actions:
+    st.caption("Send directly to a Discord channel (webhook URL is never saved):")
+    webhook_url = st.text_input("Discord Webhook URL", type="password", placeholder="https://discord.com/api/webhooks/...")
+    if st.button("Send Report to Discord"):
+        ok, msg = send_discord_report(webhook_url, discord_payload)
+        if ok:
+            st.success(msg)
+        else:
+            st.error(msg)
