@@ -70,6 +70,13 @@ with st.sidebar.expander("Log a New Milestone"):
             st.rerun()
 # --- Automated Health Check ---
 st.subheader("Automated Health Check")
+sensitivity_map = {"Low (fewer alerts)": 2.5, "Normal": 2.0, "High (early warnings)": 1.5}
+sensitivity = st.sidebar.select_slider(
+    "Alert Sensitivity",
+    options=list(sensitivity_map.keys()),
+    value="Normal",
+)
+findings = run_health_check(df, milestones_df, z_threshold=sensitivity_map[sensitivity])
 findings = run_health_check(df, milestones_df)
 
 if len(df["date"].unique()) < 14:
