@@ -1,7 +1,7 @@
 import requests
 
 
-def generate_action_plan(report_md, api_key, model="gemini-3.8-flash"):
+def generate_action_plan(report_md, api_key, model="gemini-3.5-flash-lite"):
     """Turn a verified Weekly Health Report into a 3-bullet Roblox creator action plan.
     Returns (summary_text, error_message).
     """
