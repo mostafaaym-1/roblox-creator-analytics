@@ -6,6 +6,7 @@ import streamlit as st
 from diagnostics import run_health_check 
 from roblox_api import fetch_game_metrics
 from reports import build_weekly_report, send_discord_report
+from ai_summary import generate_action_plan
 
 st.set_page_config(page_title="Creator Analytics", layout="wide")
 st.title("Creator Analytics Dashboard")
@@ -225,3 +226,16 @@ with col_actions:
             st.success(msg)
         else:
             st.error(msg)
+
+            # --- 8. Grounded AI Action Plan ---
+st.subheader("AI Action Plan (Grounded in Verified Stats)")
+with st.expander("Generate a 3-bullet 'What to Fix First' plan using Gemini"):
+    st.caption("Uses ONLY the verified report above—never guesses raw math. Get a free key at aistudio.google.com.")
+    gemini_key = st.text_input("Gemini API Key (kept in browser memory only)", type="password")
+    if st.button("Generate AI Action Plan"):
+        with st.spinner("Writing action plan from verified stats..."):
+            plan_text, err = generate_action_plan(report_md, gemini_key)
+        if err:
+            st.error(err)
+        else:
+            st.markdown(plan_text)
